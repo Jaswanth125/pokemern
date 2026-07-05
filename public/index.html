@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokeMERN Dashboard - Premium Pokemon Manager</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Vanilla CSS Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo">
+        <i class="fa-solid fa-gamepad logo-icon"></i>
+        <h1>Poke<span>MERN</span></h1>
+      </div>
+      
+      <div class="auth-status-container">
+        <!-- Guest View -->
+        <div id="guest-view" class="auth-view">
+          <button class="btn btn-primary btn-icon" id="open-login-btn">
+            <i class="fa-solid fa-right-to-bracket"></i> Trainer Login
+          </button>
+        </div>
+        <!-- Logged In View -->
+        <div id="user-view" class="auth-view hidden">
+          <span class="welcome-text">
+            <i class="fa-solid fa-circle-user user-avatar"></i>
+            Welcome, <span id="trainer-name">Trainer</span>
+          </span>
+          <button class="btn btn-outline btn-icon" id="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Controls (Search, Filter, Sort, Add) -->
+    <section class="controls-section">
+      <div class="controls-grid">
+        
+        <!-- Search bar -->
+        <div class="control-group search-group">
+          <label for="search-input"><i class="fa-solid fa-magnifying-glass"></i> Search</label>
+          <input type="text" id="search-input" placeholder="Search by name (e.g. Pikachu)...">
+        </div>
+
+        <!-- Filter by Type -->
+        <div class="control-group">
+          <label for="type-select"><i class="fa-solid fa-filter"></i> Type</label>
+          <select id="type-select">
+            <option value="">All Types</option>
+            <option value="normal">Normal</option>
+            <option value="fire">Fire</option>
+            <option value="water">Water</option>
+            <option value="grass">Grass</option>
+            <option value="electric">Electric</option>
+            <option value="ice">Ice</option>
+            <option value="fighting">Fighting</option>
+            <option value="poison">Poison</option>
+            <option value="ground">Ground</option>
+            <option value="flying">Flying</option>
+            <option value="psychic">Psychic</option>
+            <option value="bug">Bug</option>
+            <option value="rock">Rock</option>
+            <option value="ghost">Ghost</option>
+            <option value="dragon">Dragon</option>
+            <option value="steel">Steel</option>
+            <option value="fairy">Fairy</option>
+          </select>
+        </div>
+
+        <!-- Sort Selection -->
+        <div class="control-group">
+          <label for="sort-select"><i class="fa-solid fa-sort"></i> Sort By</label>
+          <select id="sort-select">
+            <option value="name">Name</option>
+            <option value="hp">HP</option>
+            <option value="attack">Attack</option>
+            <option value="defense">Defense</option>
+            <option value="speed">Speed</option>
+          </select>
+        </div>
+
+        <!-- Sort Order -->
+        <div class="control-group order-group">
+          <label><i class="fa-solid fa-arrow-down-up-lock"></i> Order</label>
+          <div class="btn-group">
+            <button class="btn btn-toggle active" id="order-asc-btn" title="Ascending">
+              <i class="fa-solid fa-arrow-up-a-z"></i>
+            </button>
+            <button class="btn btn-toggle" id="order-desc-btn" title="Descending">
+              <i class="fa-solid fa-arrow-down-z-a"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Pokemon Button (Only for authenticated users) -->
+        <div class="control-group add-pokemon-group">
+          <label class="invisible-label">&nbsp;</label>
+          <button class="btn btn-success btn-icon hidden" id="open-add-pokemon-btn">
+            <i class="fa-solid fa-plus"></i> Add Pokemon
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Pokemon Grid -->
+    <section class="pokemon-section">
+      <div id="loading-spinner" class="spinner-container">
+        <div class="spinner"></div>
+        <p>Loading Pokemon...</p>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <i class="fa-solid fa-circle-question empty-icon"></i>
+        <h3>No Pokemon Found</h3>
+        <p>Try adjusting your search filters or add a new custom Pokemon.</p>
+      </div>
+
+      <div id="pokemon-grid" class="pokemon-grid">
+        <!-- Cards injected dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Pagination -->
+    <section class="pagination-section">
+      <div class="pagination-container">
+        <button class="btn btn-pagination" id="prev-page-btn" disabled>
+          <i class="fa-solid fa-chevron-left"></i> Previous
+        </button>
+        <span class="pagination-info" id="pagination-info">Page 1 of 1</span>
+        <button class="btn btn-pagination" id="next-page-btn" disabled>
+          Next <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div class="modal-overlay hidden" id="auth-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Trainer Login</h2>
+        <button class="close-modal-btn" id="close-auth-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="auth-form">
+          <div class="form-group">
+            <label for="auth-username">Username</label>
+            <input type="text" id="auth-username" required placeholder="Enter username...">
+          </div>
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" required placeholder="Enter password...">
+          </div>
+          <div id="auth-error-msg" class="alert-box error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">Login</button>
+        </form>
+        <p class="auth-toggle-text">
+          Don't have an account? <span id="toggle-auth-mode-btn">Register here</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay hidden" id="detail-modal">
+    <div class="modal-card detail-card">
+      <div class="modal-header header-no-border">
+        <span class="pokemon-id-tag" id="detail-poke-id">#000</span>
+        <button class="close-modal-btn" id="close-detail-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body scrollable-body">
+        <div class="detail-hero">
+          <div class="detail-image-wrapper">
+            <img src="" alt="" id="detail-image">
+          </div>
+          <h2 class="detail-name" id="detail-name">Pokemon Name</h2>
+          <div class="detail-types" id="detail-types">
+            <!-- Badges injected dynamically -->
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Stats</h3>
+          <div class="stats-container" id="detail-stats">
+            <!-- Stat rows injected dynamically -->
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Abilities</h3>
+          <ul class="abilities-list" id="detail-abilities">
+            <!-- Abilities list injected dynamically -->
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRUD Modal (Add / Edit Pokemon) -->
+  <div class="modal-overlay hidden" id="crud-modal">
+    <div class="modal-card crud-card">
+      <div class="modal-header">
+        <h2 id="crud-modal-title">Add Pokemon</h2>
+        <button class="close-modal-btn" id="close-crud-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body scrollable-body">
+        <form id="crud-form">
+          <input type="hidden" id="crud-poke-id">
+
+          <!-- Core details -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="crud-name">Name</label>
+              <input type="text" id="crud-name" required placeholder="e.g. Pikachu">
+            </div>
+            <div class="form-group">
+              <label for="crud-sprite">Sprite Image URL</label>
+              <input type="url" id="crud-sprite" required placeholder="https://...">
+            </div>
+          </div>
+
+          <!-- Types & Abilities -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="crud-types">Types (comma-separated)</label>
+              <input type="text" id="crud-types" required placeholder="e.g. electric, steel">
+            </div>
+            <div class="form-group">
+              <label for="crud-abilities">Abilities (comma-separated)</label>
+              <input type="text" id="crud-abilities" required placeholder="e.g. static, lightning-rod">
+            </div>
+          </div>
+
+          <!-- Stats Section -->
+          <h3 class="form-section-title">Stats</h3>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="stat-hp">HP</label>
+              <input type="number" id="stat-hp" min="1" required placeholder="HP">
+            </div>
+            <div class="form-group">
+              <label for="stat-attack">Attack</label>
+              <input type="number" id="stat-attack" min="1" required placeholder="Attack">
+            </div>
+            <div class="form-group">
+              <label for="stat-defense">Defense</label>
+              <input type="number" id="stat-defense" min="1" required placeholder="Defense">
+            </div>
+            <div class="form-group">
+              <label for="stat-spattack">Special Attack</label>
+              <input type="number" id="stat-spattack" min="1" required placeholder="Sp. Attack">
+            </div>
+            <div class="form-group">
+              <label for="stat-spdefense">Special Defense</label>
+              <input type="number" id="stat-spdefense" min="1" required placeholder="Sp. Defense">
+            </div>
+            <div class="form-group">
+              <label for="stat-speed">Speed</label>
+              <input type="number" id="stat-speed" min="1" required placeholder="Speed">
+            </div>
+          </div>
+
+          <div id="crud-error-msg" class="alert-box error hidden"></div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" id="cancel-crud-btn">Cancel</button>
+            <button type="submit" class="btn btn-success" id="crud-submit-btn">Save Pokemon</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 PokeMERN Dashboard. Built with Node, Express, MongoDB Atlas, and Vanilla CSS.</p>
+    <p class="dev-link"><a href="/api-docs" target="_blank"><i class="fa-solid fa-code"></i> API Swagger Docs</a></p>
+  </footer>
+
+  <!-- App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
