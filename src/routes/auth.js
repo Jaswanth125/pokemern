@@ -7,37 +7,6 @@ const { userSchema } = require('../utils/validation');
 
 const router = express.Router();
 
-/**
- * @swagger
- * /register:
- *   post:
- *     summary: Register a new user
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - username
- *               - password
- *             properties:
- *               username:
- *                 type: string
- *                 minimum: 3
- *                 maximum: 30
- *               password:
- *                 type: string
- *                 minimum: 6
- *     responses:
- *       201:
- *         description: User registered successfully
- *       400:
- *         description: Username already exists or validation error
- *       500:
- *         description: Server error
- */
 router.post('/register', validate(userSchema), async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -63,43 +32,6 @@ router.post('/register', validate(userSchema), async (req, res) => {
   }
 });
 
-/**
- * @swagger
- * /login:
- *   post:
- *     summary: Log in an existing user
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - username
- *               - password
- *             properties:
- *               username:
- *                 type: string
- *               password:
- *                 type: string
- *     responses:
- *       200:
- *         description: Login successful, returns JWT token
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 token:
- *                   type: string
- *                 username:
- *                   type: string
- *       400:
- *         description: Invalid credentials or validation error
- *       500:
- *         description: Server error
- */
 router.post('/login', validate(userSchema), async (req, res) => {
   try {
     const { username, password } = req.body;

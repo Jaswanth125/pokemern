@@ -6,7 +6,6 @@ const Pokemon = require('../src/models/Pokemon');
 
 const seedPokemon = async () => {
   try {
-    // Connect to database
     await connectDB();
 
     console.log('Clearing existing Pokemon data...');
@@ -21,7 +20,6 @@ const seedPokemon = async () => {
     
     const seededData = [];
     
-    // Fetch details sequentially to avoid hammering the API
     for (let i = 0; i < pokemonList.length; i++) {
       const p = pokemonList[i];
       try {
@@ -29,7 +27,6 @@ const seedPokemon = async () => {
         const detailResponse = await axios.get(p.url);
         const details = detailResponse.data;
 
-        // Map stats
         const getStatValue = (statsArray, name) => {
           const statObj = statsArray.find(s => s.stat.name === name);
           return statObj ? statObj.base_stat : 0;
@@ -44,11 +41,9 @@ const seedPokemon = async () => {
           speed: getStatValue(details.stats, 'speed')
         };
 
-        // Map types and abilities
         const types = details.types.map(t => t.type.name);
         const abilities = details.abilities.map(a => a.ability.name);
 
-        // Map sprite
         const sprite = details.sprites.front_default || 
                        (details.sprites.other && details.sprites.other['official-artwork'] && details.sprites.other['official-artwork'].front_default) || 
                        '';

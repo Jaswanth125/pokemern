@@ -1,10 +1,5 @@
-// ==========================================
-// PokeMERN Dashboard Client-Side Logic
-// ==========================================
-
 const API_BASE = '/api';
 
-// Application State
 const state = {
   currentPage: 1,
   totalPages: 1,
@@ -15,10 +10,9 @@ const state = {
   order: 'asc',
   token: localStorage.getItem('token') || null,
   username: localStorage.getItem('username') || null,
-  authMode: 'login' // 'login' or 'register'
+  authMode: 'login'
 };
 
-// DOM Elements
 const pokemonGrid = document.getElementById('pokemon-grid');
 const loadingSpinner = document.getElementById('loading-spinner');
 const emptyState = document.getElementById('empty-state');
@@ -31,7 +25,6 @@ const prevPageBtn = document.getElementById('prev-page-btn');
 const nextPageBtn = document.getElementById('next-page-btn');
 const paginationInfo = document.getElementById('pagination-info');
 
-// Auth DOM Elements
 const guestView = document.getElementById('guest-view');
 const userView = document.getElementById('user-view');
 const trainerName = document.getElementById('trainer-name');
@@ -48,7 +41,6 @@ const toggleAuthModeBtn = document.getElementById('toggle-auth-mode-btn');
 const authErrorMsg = document.getElementById('auth-error-msg');
 const toggleTextWrapper = document.querySelector('.auth-toggle-text');
 
-// CRUD DOM Elements
 const openAddPokemonBtn = document.getElementById('open-add-pokemon-btn');
 const crudModal = document.getElementById('crud-modal');
 const closeCrudModalBtn = document.getElementById('close-crud-modal-btn');
@@ -69,7 +61,6 @@ const statSpAttackInput = document.getElementById('stat-spattack');
 const statSpDefenseInput = document.getElementById('stat-spdefense');
 const statSpeedInput = document.getElementById('stat-speed');
 
-// Detail DOM Elements
 const detailModal = document.getElementById('detail-modal');
 const closeDetailModalBtn = document.getElementById('close-detail-modal-btn');
 const detailPokeId = document.getElementById('detail-poke-id');
@@ -79,18 +70,12 @@ const detailTypes = document.getElementById('detail-types');
 const detailStats = document.getElementById('detail-stats');
 const detailAbilities = document.getElementById('detail-abilities');
 
-// Init application
 function init() {
   updateAuthStateUI();
   fetchPokemon();
   setupEventListeners();
 }
 
-// ----------------------------------------------------
-// API Communication
-// ----------------------------------------------------
-
-// Fetch Pokemon List
 async function fetchPokemon() {
   showLoader();
   try {
@@ -122,7 +107,6 @@ async function fetchPokemon() {
   }
 }
 
-// Fetch Single Pokemon Details
 async function fetchPokemonDetails(id) {
   try {
     const response = await fetch(`${API_BASE}/pokemon/${id}`);
@@ -134,10 +118,6 @@ async function fetchPokemonDetails(id) {
     return null;
   }
 }
-
-// ----------------------------------------------------
-// UI Rendering
-// ----------------------------------------------------
 
 function showLoader() {
   loadingSpinner.classList.remove('hidden');
@@ -166,12 +146,10 @@ function renderPokemonGrid(pokemonList) {
     card.className = 'pokemon-card';
     card.dataset.id = pokemon._id;
 
-    // Type Badges
     const typeBadges = pokemon.types
       .map(type => `<span class="type-badge ${type.toLowerCase()}">${type}</span>`)
       .join('');
 
-    // Actions overlay (only shown when logged in)
     const actionsHTML = state.token
       ? `<div class="card-actions">
            <button class="btn-card-action btn-edit" data-id="${pokemon._id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
@@ -197,7 +175,6 @@ function renderPokemonGrid(pokemonList) {
       </div>
     `;
 
-    // Click handler (open details unless clicking card actions)
     card.addEventListener('click', async (e) => {
       if (e.target.closest('.card-actions')) return;
       openDetailsModal(pokemon);
@@ -206,7 +183,6 @@ function renderPokemonGrid(pokemonList) {
     pokemonGrid.appendChild(card);
   });
 
-  // Attach listeners to card Edit/Delete actions
   if (state.token) {
     document.querySelectorAll('.btn-edit').forEach(btn => {
       btn.addEventListener('click', async (e) => {
@@ -231,10 +207,6 @@ function renderPagination() {
   prevPageBtn.disabled = state.currentPage <= 1;
   nextPageBtn.disabled = state.currentPage >= state.totalPages;
 }
-
-// ----------------------------------------------------
-// Auth Handlers
-// ----------------------------------------------------
 
 function updateAuthStateUI() {
   if (state.token) {
@@ -281,7 +253,7 @@ async function handleAuthSubmit(e) {
       
       closeModal(authModal);
       updateAuthStateUI();
-      fetchPokemon(); // Reload list to include CRUD icons
+      fetchPokemon();
     } else {
       alert('Registration successful! Please login with your credentials.');
       setAuthMode('login');
@@ -305,7 +277,6 @@ function setAuthMode(mode) {
     toggleTextWrapper.innerHTML = `Already have an account? <span id="toggle-auth-mode-btn">Login here</span>`;
   }
 
-  // Re-attach toggle listener since we recreated the span element
   document.getElementById('toggle-auth-mode-btn').addEventListener('click', () => {
     setAuthMode(state.authMode === 'login' ? 'register' : 'login');
   });
@@ -317,12 +288,8 @@ function handleLogout() {
   localStorage.removeItem('token');
   localStorage.removeItem('username');
   updateAuthStateUI();
-  fetchPokemon(); // Reload list to remove CRUD icons
+  fetchPokemon();
 }
-
-// ----------------------------------------------------
-// Details Modal Handlers
-// ----------------------------------------------------
 
 function openDetailsModal(pokemon) {
   detailPokeId.textContent = `#${pokemon._id.substring(pokemon._id.length - 4).toUpperCase()}`;
@@ -330,17 +297,14 @@ function openDetailsModal(pokemon) {
   detailImage.alt = pokemon.name;
   detailName.textContent = pokemon.name;
 
-  // Render Types
   detailTypes.innerHTML = pokemon.types
     .map(type => `<span class="type-badge ${type.toLowerCase()}">${type}</span>`)
     .join('');
 
-  // Render Abilities
   detailAbilities.innerHTML = pokemon.abilities
     .map(ability => `<li class="ability-tag">${ability}</li>`)
     .join('');
 
-  // Render Stat Rows
   const statsKeys = [
     { label: 'HP', key: 'hp', max: 255 },
     { label: 'Attack', key: 'attack', max: 190 },
@@ -368,17 +332,12 @@ function openDetailsModal(pokemon) {
 
   openModal(detailModal);
 
-  // Trigger stat bar transition animation
   setTimeout(() => {
     document.querySelectorAll('#detail-stats .stat-bar-inner').forEach(bar => {
       bar.style.width = bar.dataset.width;
     });
   }, 50);
 }
-
-// ----------------------------------------------------
-// CRUD Actions Handlers
-// ----------------------------------------------------
 
 async function openEditPokemonModal(id) {
   const pokemon = await fetchPokemonDetails(id);
@@ -420,7 +379,6 @@ async function handleCrudSubmit(e) {
   const id = crudIdInput.value;
   const isEdit = !!id;
 
-  // Format arrays (comma-separated trim)
   const types = crudTypesInput.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   const abilities = crudAbilitiesInput.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 
@@ -460,7 +418,7 @@ async function handleCrudSubmit(e) {
     }
 
     closeModal(crudModal);
-    fetchPokemon(); // Refresh grid
+    fetchPokemon();
   } catch (error) {
     crudErrorMsg.textContent = error.message;
     crudErrorMsg.classList.remove('hidden');
@@ -484,56 +442,45 @@ async function handleDeletePokemon(id) {
       throw new Error(result.message || 'Failed to delete Pokemon');
     }
 
-    fetchPokemon(); // Refresh grid
+    fetchPokemon();
   } catch (error) {
     alert(error.message);
   }
 }
 
-// ----------------------------------------------------
-// Modal Helpers
-// ----------------------------------------------------
-
 function openModal(modalEl) {
   modalEl.classList.remove('hidden');
-  document.body.style.overflow = 'hidden'; // Disable background scroll
+  document.body.style.overflow = 'hidden';
 }
 
+// Ensure closeModal is defined correctly in terms of signature/re-export
 function closeModal(modalEl) {
   modalEl.classList.add('hidden');
-  document.body.style.overflow = ''; // Enable background scroll
+  document.body.style.overflow = '';
 }
 
-// ----------------------------------------------------
-// Event Listeners Setup
-// ----------------------------------------------------
-
 function setupEventListeners() {
-  // Search Input with Debounce (300ms)
   let searchTimeout;
   searchInput.addEventListener('input', () => {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
       state.search = searchInput.value.trim();
-      state.currentPage = 1; // Reset to page 1 on new search
+      state.currentPage = 1;
       fetchPokemon();
     }, 300);
   });
 
-  // Type Filter dropdown
   typeSelect.addEventListener('change', () => {
     state.type = typeSelect.value;
     state.currentPage = 1;
     fetchPokemon();
   });
 
-  // Sort Selection
   sortSelect.addEventListener('change', () => {
     state.sort = sortSelect.value;
     fetchPokemon();
   });
 
-  // Sort Order buttons
   orderAscBtn.addEventListener('click', () => {
     if (!orderAscBtn.classList.contains('active')) {
       orderAscBtn.classList.add('active');
@@ -552,7 +499,6 @@ function setupEventListeners() {
     }
   });
 
-  // Pagination buttons
   prevPageBtn.addEventListener('click', () => {
     if (state.currentPage > 1) {
       state.currentPage--;
@@ -567,7 +513,6 @@ function setupEventListeners() {
     }
   });
 
-  // Auth Modals triggers
   openLoginBtn.addEventListener('click', () => {
     setAuthMode('login');
     openModal(authModal);
@@ -581,7 +526,6 @@ function setupEventListeners() {
   authForm.addEventListener('submit', handleAuthSubmit);
   logoutBtn.addEventListener('click', handleLogout);
 
-  // CRUD Modals triggers
   openAddPokemonBtn.addEventListener('click', openAddPokemonModal);
   closeCrudModalBtn.addEventListener('click', () => closeModal(crudModal));
   cancelCrudBtn.addEventListener('click', () => closeModal(crudModal));
@@ -591,13 +535,11 @@ function setupEventListeners() {
 
   crudForm.addEventListener('submit', handleCrudSubmit);
 
-  // Detail Modal trigger
   closeDetailModalBtn.addEventListener('click', () => closeModal(detailModal));
   detailModal.addEventListener('click', (e) => {
     if (e.target === detailModal) closeModal(detailModal);
   });
 
-  // Esc key closes any open modal
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeModal(authModal);
@@ -607,5 +549,4 @@ function setupEventListeners() {
   });
 }
 
-// Start application
 init();
